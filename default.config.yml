@@ -170,6 +170,7 @@ homebrew_installed_packages:
   - ffmpeg
   - anomalyco/tap/opencode
   - gemini-cli
+  - pi-coding-agent # AI coding agent (brew-managed; conflicts with npm -g install)
   - oven-sh/bun/bun
   - zoxide
   - chezmoi
@@ -233,6 +234,7 @@ homebrew_cask_apps:
   #- spotify
   - cyberduck # browser FTP, SFTP, s3,...
   - the-unarchiver # Unpacks archive files
+  - drawio # draw.io Desktop — diagramming and flowcharts
   #- shottr # Screenshot measurement and annotation tool
   # DevOps tools
   - docker
