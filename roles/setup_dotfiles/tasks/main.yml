@@ -72,12 +72,30 @@
       tags:
         - requires_github_token
 
+- name: Check if dotfiles repository already exists.
+  stat:
+    path: "{{ dotfiles_repo_local_destination }}/.git"
+  register: dotfiles_repo_git
+
+- name: Check if dotfiles repository has local modifications.
+  ansible.builtin.command:
+    argv:
+      - git
+      - -C
+      - "{{ dotfiles_repo_local_destination | expanduser }}"
+      - status
+      - --porcelain
+  register: dotfiles_repo_status
+  changed_when: false
+  when: dotfiles_repo_git.stat.exists
+
 - name: Ensure dotfiles repository is cloned locally.
   git:
     repo: "{{ dotfiles_repo }}"
     dest: "{{ dotfiles_repo_local_destination }}"
     accept_hostkey: "{{ dotfiles_repo_accept_hostkey }}"
     key_file: "{{ dotfiles_ssh_key if (dotfiles_repo is not match('^https?://')) else omit }}"
+    update: "{{ not dotfiles_repo_git.stat.exists or (dotfiles_repo_status.stdout | default('') | length == 0) }}"
   become: no
 
 - name: Check which dotfiles exist in repo.
