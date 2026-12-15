@@ -6,6 +6,9 @@
   vars_prompt:
     - name: GITHUB_ACCESS_TOKEN
       prompt: "What is your github access token (PAT)?"
+    - name: ansible_become_password
+      prompt: "What is your macOS sudo password?"
+      private: yes
 
   roles:
     - role: setup_homebrew

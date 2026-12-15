@@ -4,7 +4,7 @@
     name: "iterm2"
     state: present
     accept_external_apps: true
-    sudo_password: "{{ ansible_become_password | default(omit) }}"
+    sudo_password: "{{ ansible_become_password | default(omit, true) }}"
     install_options: "appdir={{ homebrew_cask_appdir }}"
   register: iterm2_install_result
   failed_when:

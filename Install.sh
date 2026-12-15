@@ -178,7 +178,7 @@ ansible-galaxy install -r requirements.yml
 
 if [[ "$CI_MODE" == true ]]; then
 	echo "# Running ansible setup (CI mode)"
-	ANSIBLE_ARGS=(-i inventory)
+	ANSIBLE_ARGS=(-i inventory -e "ansible_become_password=")
 	SKIP_TAGS=""
 
 	export ANSIBLE_LOG_PATH="$HOME/mac-devops-setup/ansible.log"
@@ -214,7 +214,7 @@ else
 		case $yn in
 		[Yy]*) break ;;
 		[Nn]*)
-			printf "\n Execute this command when you are ready:\n  ansible-playbook setup-my-mac.yml -i inventory -K \n"
+			printf "\n Execute this command when you are ready:\n  ansible-playbook setup-my-mac.yml -i inventory \n"
 			exit
 			;;
 		*) echo "Please answer yes or no." ;;
@@ -222,7 +222,7 @@ else
 	done
 
 	echo "# Running ansible setup"
-	ansible-playbook setup-my-mac.yml -i inventory -K
+	ansible-playbook setup-my-mac.yml -i inventory
 fi
 
 echo "# Step 7: install other tools"

@@ -29,7 +29,7 @@ Edit `default.config.yml` to customize the list of software to install
 and just run the following command at the root of this project and enter your account password when prompted.
 
 ```sh
-ansible-playbook setup-my-mac.yml -i inventory -K
+ansible-playbook setup-my-mac.yml -i inventory
 ```
 
 ## ✨What does this playbook do?
