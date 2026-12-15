@@ -51,7 +51,7 @@
 
 - name: Download JetBrainsMono Nerd Font
   get_url:
-    url: https://github.com/ryanoasis/nerd-fonts/blob/master/patched-fonts/JetBrainsMono/Ligatures/Regular/JetBrainsMonoNerdFont-Regular.ttf
+    url: https://github.com/ryanoasis/nerd-fonts/raw/refs/heads/master/patched-fonts/JetBrainsMono/Ligatures/JetBrainsMonoNerdFont-Regular.ttf
     dest: /Library/Fonts/JetBrainsMonoNerdFont-Regular.ttf
     mode: "0644"
 
