@@ -3,7 +3,13 @@
   homebrew_cask:
     name: "iterm2"
     state: present
+    accept_external_apps: true
+    sudo_password: "{{ ansible_become_password | default(omit) }}"
     install_options: "appdir={{ homebrew_cask_appdir }}"
+  register: iterm2_install_result
+  failed_when:
+    - iterm2_install_result.failed | default(false)
+    - "'It seems there is already an App at' not in (iterm2_install_result.msg | default(''))"
 
 - name: Get current Solarized package
   get_url:
@@ -23,9 +29,8 @@
 ##                                                                                      ##
 ##========================================================================================
 
-# TODO: ADD nerdfonts (patched Jetbrains mono) - Find here: https://github.com/ryanoasis/nerd-fonts.github
-# path to the fonts: https://github.com/ryanoasis/nerd-fonts/tree/master/patched-fonts/JetBrainsMono/Ligatures/Regular
-# https://github.com/ryanoasis/nerd-fonts/blob/master/patched-fonts/JetBrainsMono/Ligatures/Regular/JetBrainsMonoNerdFont-Regular.ttf
+# JetBrainsMono Nerd Font is bundled in files/ (the nerd-fonts repo restructured,
+# so the old patched-fonts URL no longer resolves); install it via copy below.
 
 - name: Cloning fonts
   git:
@@ -49,11 +54,12 @@
     type: string
     value: "{{ ansible_facts.env.PWD }}/roles/setup_terminal/files"
 
-- name: Download JetBrainsMono Nerd Font
-  get_url:
-    url: https://github.com/ryanoasis/nerd-fonts/raw/refs/heads/master/patched-fonts/JetBrainsMono/Ligatures/JetBrainsMonoNerdFont-Regular.ttf
+- name: Install JetBrainsMono Nerd Font
+  copy:
+    src: JetBrainsMonoNerdFont-Regular.ttf
     dest: /Library/Fonts/JetBrainsMonoNerdFont-Regular.ttf
     mode: "0644"
+  become: true # Requires elevated permission to copy files to /Library/Fonts
 
 # TODO: This hasn't been tested yet
 - name: Copy Akkurat-Mono.otf font to /Library/Fonts
@@ -105,3 +111,18 @@
     cmd: npm install -g @opengsd/gsd-pi@{{ gsd_pi_version }}
     creates: /opt/homebrew/bin/gsd
   when: configure_terminal
+
+- name: Check if Grok CLI is installed
+  ansible.builtin.shell: PATH="$HOME/.local/bin:$HOME/.grok/bin:$PATH" command -v grok
+  register: grok_installed
+  changed_when: false
+  failed_when: false
+  when: configure_terminal
+
+- name: Install Grok CLI
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -fsSL https://x.ai/cli/unified/install.sh | bash
+  args:
+    executable: /bin/bash
+  when: configure_terminal and grok_installed.rc != 0

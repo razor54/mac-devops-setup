@@ -12,6 +12,8 @@ homebrew_upgrade_all_packages: no
 homebrew_taps:
   - homebrew/core
 
+homebrew_cask_cli_packages: []
+
 homebrew_cask_apps: []
 
 homebrew_cask_appdir: /Applications

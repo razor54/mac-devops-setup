@@ -73,7 +73,7 @@ homebrew_installed_packages:
   # Shell Utilities
   - git
   - jq # Lightweight and flexible command-line JSON processor
-  #- postgresql@14 # Command-line interface for PostgreSQL
+  - postgresql@18 # PostgreSQL (replaces EOL postgresql@14)
   - coreutils # GNU File, Shell, and Text utilities
   - tree # Display directories as trees
   #- csshx # Cluster ssh tool for Terminal.app
@@ -85,7 +85,7 @@ homebrew_installed_packages:
   - pandoc # Swiss-army knife of markup format conversion
   - telnet # User interface to the TELNET protocol
   #- sshuttle # Proxy server that works as a poor man's VPN
-  #- tldr # Simplified and community-driven man pages. seems this one is now tlrc
+  - tlrc # Official Homebrew replacement for the retired tldr client
   - tmux # Terminal multiplexer
   - tpm # Tmux Plugin Manager
   - bat # Clone of cat(1) with syntax highlighting and Git integration
@@ -124,8 +124,7 @@ homebrew_installed_packages:
   - python-setuptools
   - tfenv
   - jsonlint
-  #- tflint # this one I wanted, why? maybe changed name or something, investigate TODO. untrusted taps it seems...
-  - mrkai77/cask/loop
+  # TFLint is now a cask-packaged CLI; see homebrew_cask_cli_packages.
   - lazygit
   - neovim
   - tree-sitter
@@ -136,7 +135,6 @@ homebrew_installed_packages:
   - jbang
   - keidarcy/tap/e1s
   - mise
-  - font-fira-code-nerd-font
   - zellij
   - jesseduffield/lazydocker/lazydocker
   - eza
@@ -146,7 +144,6 @@ homebrew_installed_packages:
   - tectonic
   #- zathura
   #- zathura-pdf-poppler
-  - skim
   - vale
   - lua-language-server
   - fd
@@ -164,18 +161,13 @@ homebrew_installed_packages:
   - shfmt
   - zsh-vi-mode
   - certbot
-  - copilot-cli
-  - ghostty
   - watch
   - ffmpeg
   - anomalyco/tap/opencode
   - gemini-cli
   - pi-coding-agent # AI coding agent (brew-managed; conflicts with npm -g install)
-  - oven-sh/bun/bun
-  - zoxide
   - chezmoi
   - golangci-lint
-  #- openscad
   - oh-my-posh
   - buf
   # *** Anvil IDP ***
@@ -187,7 +179,6 @@ homebrew_installed_packages:
   # Ollama
   - ollama
   - pulumi
-  - codex
   # Claude optimization with rtk
   - rtk
   # OpenCode with Claude Max (opencode-with-claude plugin)
@@ -198,27 +189,39 @@ homebrew_installed_packages:
   # Auth: `claude login` (one-time OAuth via Claude Max subscription)
   # Source: https://github.com/ianjwhite99/opencode-with-claude
   - vcluster
-  #- dippy
-  - azure-cli
+  # - dippy # Claude Code auto-approve hook; superseded by rtk hook claude (retired 2026-10-16)
   - mole
   - atuin
   - glow
   - rust
 
 homebrew_taps:
-  - hashicorp/tap
-  - weaveworks/tap
-  - oven-sh/bun
-  - homebrew-zathura/zathura
+  # - hashicorp/tap
+  # - weaveworks/tap
+  # - oven-sh/bun  # core bun formula is installed directly
+  # - homebrew-zathura/zathura
   - mrkai77/cask
   - jesseduffield/lazydocker
   - keidarcy/tap
   - anomalyco/tap
-  - loft-sh/tap
-  - ldayton/dippy
+  # - loft-sh/tap  # core vcluster formula is installed directly
+  # - ldayton/dippy  # tap for retired dippy (retired 2026-10-16)
+  - terraform-linters/tap
+
+# These CLIs are distributed as casks and remain required in formula-only CI.
+homebrew_cask_cli_packages:
+  - terraform-linters/tap/tflint
+  - copilot-cli
+  - codex
+  - azure-cli
 
 homebrew_cask_appdir: /Applications
 homebrew_cask_apps:
+  - mrkai77/cask/loop
+  - font-fira-code-nerd-font
+  - skim
+  - ghostty
+  # - openscad # Disabled by Homebrew 2026-09-01 (Gatekeeper); no beta substitution.
   # - kite
   - slack # Team communication and collaboration software
   - obsidian # Knowledge base that works on top of a local folder of plain text Markdown files
@@ -253,11 +256,11 @@ homebrew_cask_apps:
   - postico # GUI client for PostgreSQL databases
   - tableplus # friendly GUI tool for relational databases
   # Quick look plugins
-  - qlcolorcode # Quick Look plug-in that renders source code with syntax highlighting
-  - qlstephen # A QuickLook plugin that lets you view plain text files without a file extension
+  # - qlcolorcode # Disabled by Homebrew 2026-09-27; retired QuickLook plugin.
+  # - qlstephen # Disabled by Homebrew 2026-09-27; retired QuickLook plugin.
   - qlmarkdown # QuickLook generator for Markdown files
-  - quicklook-json # QuickLook plugin for JSON files
-  - quicklook-csv # QuickLook plugin for CSV files
+  # - quicklook-json # Disabled by Homebrew 2025-12-23; retired QuickLook plugin.
+  # - quicklook-csv # Disabled by Homebrew 2026-09-27; retired QuickLook plugin.
   # CLI
   #- romkatv/powerlevel10k/powerlevel10k
   #- redisinsight
@@ -269,18 +272,18 @@ homebrew_cask_apps:
   #- zoom
   #- microsoft-office
   #- fork # git GUI
-  - disk-inventory-x
+  # - disk-inventory-x # Disabled by Homebrew 2026-09-01 (Gatekeeper).
   #- microsoft-teams
   - podman-desktop
   - arc
   - orbstack
   - discord
   - logi-options-plus
-  #- smooze
+  # - smooze # Removed cask; do not silently switch to paid Smooze Pro.
   - appcleaner
   - rectangle
   - floorp
-  - alacritty
+  # - alacritty # Disabled by Homebrew 2026-09-01; keep Ghostty/WezTerm.
   - font-jetbrains-mono
   - wezterm
   - zen-browser
@@ -295,4 +298,4 @@ homebrew_cask_apps:
   - claude-code
   - gcloud-cli
   - font-anka-coder
-  - terraform-linters/tap/tflint
+  - thinkrail

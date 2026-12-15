@@ -7,6 +7,19 @@
     state: present
   loop: "{{ homebrew_taps }}"
 
+- name: Check if Homebrew supports tap trust.
+  ansible.builtin.command: brew trust --json=v1
+  register: homebrew_trust_check
+  changed_when: false
+  failed_when: false
+
+- name: Ensure configured taps are trusted.
+  ansible.builtin.command: "brew trust --tap {{ item.name | default(item) }}"
+  loop: "{{ homebrew_taps }}"
+  register: homebrew_trust_result
+  changed_when: "'Trusted tap:' in homebrew_trust_result.stdout"
+  when: homebrew_trust_check.rc == 0
+
 # Brew.
 - name: Ensure configured homebrew packages are installed ( This step will take a while depending on number of brews to install )
   homebrew:
@@ -21,13 +34,27 @@
     upgrade_all: yes
   when: homebrew_upgrade_all_packages
 
+# Some required CLI tools are published as casks, independently of optional GUI apps.
+- name: Install required cask-packaged command-line tools.
+  homebrew_cask:
+    name: "{{ item.name | default(item) }}"
+    state: present
+    sudo_password: "{{ ansible_become_password | default(omit) }}"
+  loop: "{{ homebrew_cask_cli_packages }}"
+
 # Cask.
 - name: Install configured cask applications.
   homebrew_cask:
     name: "{{ item.name | default(item) }}"
     state: present
+    accept_external_apps: true
+    sudo_password: "{{ ansible_become_password | default(omit) }}"
     install_options: "{{ item.install_options | default('appdir=' + homebrew_cask_appdir) }}"
   loop: "{{ homebrew_cask_apps }}"
+  register: homebrew_cask_install_result
+  failed_when:
+    - homebrew_cask_install_result.failed | default(false)
+    - "'It seems there is already an App at' not in (homebrew_cask_install_result.msg | default(''))"
   tags:
     - cask_apps
 
