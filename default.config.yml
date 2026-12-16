@@ -134,6 +134,11 @@ homebrew_installed_packages:
   - pyenv
   - jdtls
   - lima
+  - colima # Container runtime VM (start on demand with `colima start`)
+  - docker # Docker CLI (works with Colima, OrbStack, or Docker Desktop)
+  - docker-compose
+  - docker-buildx
+  - docker-credential-helper
   - jbang
   - keidarcy/tap/e1s
   - mise
@@ -242,7 +247,7 @@ homebrew_cask_apps:
   - drawio # draw.io Desktop — diagramming and flowcharts
   #- shottr # Screenshot measurement and annotation tool
   # DevOps tools
-  - docker
+  # - docker # Docker Desktop (optional; colima + docker CLI installed via brew formulae)
   #- vagrant # Not working on Mac M series
   #- virtualbox # Not working on Mac M series
   # - hashicorp/tap/terraform

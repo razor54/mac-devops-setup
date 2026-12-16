@@ -126,3 +126,22 @@
   args:
     executable: /bin/bash
   when: configure_terminal and grok_installed.rc != 0
+
+- name: Ensure tmux plugin manager (TPM) is installed in ~/.tmux/plugins/tpm
+  ansible.builtin.git:
+    repo: https://github.com/tmux-plugins/tpm
+    dest: "{{ ansible_env.HOME }}/.tmux/plugins/tpm"
+    update: no
+  when: configure_terminal
+
+- name: Check if ~/.tmux.conf exists
+  ansible.builtin.stat:
+    path: "{{ ansible_env.HOME }}/.tmux.conf"
+  register: tmux_conf_stat
+  when: configure_terminal
+
+- name: Install tmux plugins via TPM
+  ansible.builtin.command: "{{ ansible_env.HOME }}/.tmux/plugins/tpm/bin/install_plugins"
+  register: tpm_install_result
+  changed_when: "'Installing' in tpm_install_result.stdout"
+  when: configure_terminal and tmux_conf_stat.stat.exists

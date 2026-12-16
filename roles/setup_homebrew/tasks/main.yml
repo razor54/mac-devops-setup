@@ -68,3 +68,38 @@
   args:
     chdir: "{{ homebrew_brewfile_dir }}"
   when: homebrew_brewfile.stat.exists and homebrew_use_brewfile
+
+- name: Get Homebrew prefix for Docker CLI plugins.
+  ansible.builtin.command: brew --prefix
+  register: homebrew_prefix_cmd
+  changed_when: false
+  when: "'docker' in homebrew_installed_packages"
+
+- name: Ensure Docker CLI plugins directory is configured in ~/.docker/config.json.
+  ansible.builtin.command:
+    argv:
+      - python3
+      - -c
+      - |
+        import json, os, sys
+        plugin_dir = os.path.join(sys.argv[1], "lib", "docker", "cli-plugins")
+        config_path = os.path.expanduser("~/.docker/config.json")
+        os.makedirs(os.path.dirname(config_path), exist_ok=True)
+        data = {}
+        if os.path.exists(config_path):
+            with open(config_path, "r", encoding="utf-8") as f:
+                content = f.read().strip()
+                if content:
+                    data = json.loads(content)
+        dirs = data.get("cliPluginsExtraDirs", [])
+        if plugin_dir not in dirs:
+            dirs.append(plugin_dir)
+            data["cliPluginsExtraDirs"] = dirs
+            with open(config_path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
+                f.write("\n")
+            print("CHANGED")
+      - "{{ homebrew_prefix_cmd.stdout | trim }}"
+  register: docker_cli_plugins_config
+  changed_when: "'CHANGED' in docker_cli_plugins_config.stdout"
+  when: "'docker' in homebrew_installed_packages"
